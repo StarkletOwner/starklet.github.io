@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Starklet - Blooket Clone</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+       @font-face {
+      font-family: 'Titan One';
+      src: url('TitanOne-Regular.ttf') format('truetype');
+      font-weight: 400;
+      font-style: normal;
+    }
+    :root {
+      --sidebar-bg: #ff6b6b;
+      --main-bg: #ffe8e8;
+      --border-dark: #3d1414;
+      --btn-red: #ff595e;
+      --btn-yellow: #ffd166;
+      --btn-emerald: #10b981;
+      --btn-purple: #9b5de5;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      font-family: 'Titan One', 'Arial Black', cursive, sans-serif;
+      letter-spacing: 0.4px;
+    }
+    body {
+      background: var(--main-bg);
+      color: var(--border-dark);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .sidebar {
+      width: 255px;
+      background: var(--sidebar-bg);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      border-right: 4px solid var(--border-dark);
+      flex-shrink: 0;
+    }
+    .logo-wrap { text-align: center; margin-bottom: 2px; }
+    .coin-pill {
+      background: #fff;
+      border: 4px solid var(--border-dark);
+      border-radius: 14px;
+      padding: 8px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.15rem;
+      color: #f59e0b;
+      box-shadow: 0 4px 0 var(--border-dark);
+    }
+    .coin-pill span:first-child { color: var(--border-dark); font-size: 0.95rem; }
+    .nav-btn {
+      background: var(--btn-red);
+      color: #fff;
+      border: 4px solid var(--border-dark);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border-dark);
+      text-shadow: 1.5px 1.5px 0 var(--border-dark);
+      transition: transform 0.1s;
+    }
+    .nav-btn:hover { transform: translateY(-2px); }
+    .nav-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--border-dark); }
+    .nav-btn.active { background: var(--btn-yellow); color: var(--border-dark); text-shadow: none; }
+    .nav-btn.admin-btn { background: var(--btn-purple); display: none; }
+    .nav-btn.admin-btn.unlocked { display: block; }
+    .equipped-box {
+      margin-top: auto;
+      background: #fff;
+      border: 4px solid var(--border-dark);
+      border-radius: 18px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 5px 0 var(--border-dark);
+    }
+    .main { flex: 1; padding: 22px 26px; overflow-y: auto; }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .page-title {
+      font-size: 2rem;
+      color: var(--btn-red);
+      -webkit-text-stroke: 1.5px var(--border-dark);
+      text-shadow: 2px 3px 0 var(--border-dark);
+    }
+    .page-sub { font-size: 0.9rem; color: var(--border-dark); }
+    .section { display: none; }
+    .section.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff;
+      border: 4px solid var(--border-dark);
+      border-radius: 20px;
+      padding: 16px 14px;
+      text-align: center;
+      box-shadow: 0 6px 0 var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s;
+    }
+    .card:hover { transform: translateY(-3px); }
+    .card.locked { background: #f3d5d5; }
+    .btn {
+      background: #22c55e;
+      color: #fff;
+      border: 3.5px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--border-dark);
+      text-shadow: 1.5px 1.5px 0 var(--border-dark);
+      margin-top: 7px;
+    }
+    .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--border-dark); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-orange { background: #f59e0b; }
+    .btn-blue { background: #3b82f6; }
+    .btn-purple { background: #9b5de5; }
+    .btn-red { background: #ef4444; }
+    .btn-emerald { background: #10b981; }
+    .badge {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: 99px;
+      border: 2.5px solid var(--border-dark);
+      font-size: 0.72rem;
+      color: #fff;
+      text-shadow: 1px 1px 0 var(--border-dark);
+      margin: 5px 0;
+    }
+    .r-Common { background: #94a3b8; }
+    .r-Uncommon { background: #22c55e; }
+    .r-Rare { background: #3b82f6; }
+    .r-Epic { background: #a855f7; }
+    .r-Legendary { background: #f59e0b; }
+    .r-Chroma { background: linear-gradient(90deg, #ec4899, #8b5cf6, #06b6d4); }
+    .r-ChromaElite { background: linear-gradient(90deg, #f43f5e, #f59e0b, #10b981, #3b82f6); }
+    .r-Star { background: #eab308; }
+    .r-Limited { background: #e11d48; }
+    .r-Hidden { background: #475569; }
+    .r-Admin { background: #7e22ce; }
+    .r-EmeraldElite {
+      background: linear-gradient(90deg, #059669, #34d399, #10b981);
+      box-shadow: 0 0 10px #10b981;
+      animation: emeraldBadgePulse 1.1s infinite alternate;
+    }
+    .emerald-elite-card {
+      background: linear-gradient(180deg, #ecfdf5 0%, #a7f3d0 100%) !important;
+      border-color: #065f46 !important;
+      box-shadow: 0 6px 0 #065f46, 0 0 22px rgba(16, 185, 129, 0.9) !important;
+      animation: emeraldCardGlow 1.5s infinite alternate;
+    }
+    .emerald-elite-svg {
+      animation: emeraldBounce 1.4s ease-in-out infinite, emeraldDropGlow 1.4s infinite alternate;
+    }
+    @keyframes emeraldBadgePulse { from { transform: scale(1); } to { transform: scale(1.08); box-shadow: 0 0 16px #34d399; } }
+    @keyframes emeraldCardGlow { from { box-shadow: 0 6px 0 #065f46, 0 0 12px rgba(16, 185, 129, 0.5); } to { box-shadow: 0 6px 0 #065f46, 0 0 28px rgba(16, 185, 129, 1); } }
+    @keyframes emeraldBounce { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
+    @keyframes emeraldDropGlow { from { filter: drop-shadow(0 0 3px #10b981); } to { filter: drop-shadow(0 0 12px #059669); } }
+    @keyframes packShake {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-10deg) scale(1.1); }
+      50% { transform: rotate(10deg) scale(1.15); }
+      75% { transform: rotate(-10deg) scale(1.2); }
+      100% { transform: rotate(0deg) scale(1.25); }
+    }
+    @keyframes cardPopIn {
+      0% { opacity: 0; transform: scale(0.3) rotate(-8deg); }
+      75% { opacity: 1; transform: scale(1.08) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .pack-shaking { animation: packShake 0.85s ease-in-out infinite; }
+    .reveal-card { animation: cardPopIn 0.45s ease-out forwards; }
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 3.5px solid var(--border-dark);
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin-bottom: 9px;
+      outline: none;
+    }
+    .panel-box {
+      background: #fff;
+      border: 4px solid var(--border-dark);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 6px 0 var(--border-dark);
+    }
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(61, 20, 20, 0.82);
+      display: none; align-items: center; justify-content: center; z-index: 999; padding: 14px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: #fff; border: 4px solid var(--border-dark); border-radius: 22px;
+      padding: 20px; max-width: 820px; width: 100%; text-align: center;
+      box-shadow: 0 8px 0 var(--border-dark);
+    }
+    canvas {
+      border: 4px solid var(--border-dark);
+      border-radius: 14px;
+      display: block;
+      margin: 8px auto;
+      max-width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo-wrap">
+      <svg width="220" height="72" viewBox="0 0 360 115">
+        <circle cx="28" cy="26" r="8" fill="#ffd166" stroke="#3d1414" stroke-width="3"/>
+        <text x="185" y="66" text-anchor="middle" font-family="'Titan One', 'Arial Black', cursive" font-size="60" fill="#3d1414" stroke="#3d1414" stroke-width="8" stroke-linejoin="round">Starklet</text>
+        <text x="182" y="62" text-anchor="middle" font-family="'Titan One', 'Arial Black', cursive" font-size="60" fill="#fff" stroke="#3d1414" stroke-width="4" stroke-linejoin="round">Starklet</text>
+        <text x="182" y="96" text-anchor="middle" font-family="'Titan One', 'Arial Black', cursive" font-size="22" fill="#38bdf8" stroke="#3d1414" stroke-width="4" stroke-linejoin="round">Blooket Clone</text>
+        <text x="182" y="96" text-anchor="middle" font-family="'Titan One', 'Arial Black', cursive" font-size="22" fill="#7dd3fc">Blooket Clone</text>
+      </svg>
+    </div>
+    <div class="coin-pill"><span>COINS</span><span id="coinDisplay">150</span></div>
+    <button class="nav-btn active" onclick="switchTab('modes', this)">PLAY MODES</button>
+    <button class="nav-btn" onclick="switchTab('study', this)">STUDY MODE</button>
+    <button class="nav-btn" onclick="switchTab('packs', this)">STARK PACKS</button>
+    <button class="nav-btn" onclick="switchTab('wheel', this)">DAILY WHEEL</button>
+    <button class="nav-btn" onclick="switchTab('starks', this)">MY STARKS</button>
+    <button class="nav-btn" onclick="switchTab('promo', this)">PROMO CODES</button>
+    <button class="nav-btn admin-btn" id="adminNavBtn" onclick="switchTab('admin', this)">ADMIN PANEL</button>
+    <div class="equipped-box" id="equippedBox">
+      <div id="equippedSvgWrap"></div>
+      <div id="equippedName" style="font-size:1.05rem; margin-top:4px;">Brown Bear</div>
+      <div id="equippedRarity" class="badge r-Common">Common</div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div id="tab-modes" class="section active">
+      <div class="header-row">
+        <div class="page-title">CHOOSE A GAME MODE</div>
+        <div class="page-sub">Play as your equipped Stark! (Emerald Elite = +50% Coins!)</div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <div><h2 style="color:#ff595e;">TOWER DEFENSE</h2><p style="font-size:0.82rem; margin-top:8px;">Pop balloons for cash, deploy your Stark & upgrade them!</p></div>
+          <button class="btn" onclick="startGame('td')">PLAY NOW</button>
+        </div>
+        <div class="card">
+          <div><h2 style="color:#ff595e;">MONSTER BRAWL</h2><p style="font-size:0.82rem; margin-top:8px;">Move with WASD/Arrows or Mouse, blast monsters & upgrade!</p></div>
+          <button class="btn" onclick="startGame('brawl')">PLAY NOW</button>
+        </div>
+        <div class="card">
+          <div><h2 style="color:#ff595e;">STARK DASH</h2><p style="font-size:0.82rem; margin-top:8px;">Jump spikes as your Stark and grab floating gold coins!</p></div>
+          <button class="btn" onclick="startGame('dash')">PLAY NOW</button>
+        </div>
+        <div class="card">
+          <div><h2 style="color:#ff595e;">COIN RUSH</h2><p style="font-size:0.82rem; margin-top:8px;">Steer your Stark to catch falling gold & gems!</p></div>
+          <button class="btn" onclick="startGame('rush')">PLAY NOW</button>
+        </div>
+        <div class="card" style="border-color:#059669;">
+          <div><h2 style="color:#10b981;">EMERALD RAID</h2><p style="font-size:0.82rem; margin-top:8px;">Battle the Emerald Titan boss with your equipped Stark!</p></div>
+          <button class="btn btn-emerald" onclick="startGame('raid')">PLAY NOW</button>
+        </div>
+        <div class="card" style="border-color:#7e22ce;">
+          <div><h2 style="color:#9b5de5;">STUDY QUIZ</h2><p style="font-size:0.82rem; margin-top:8px;">Create custom quizzes and earn coins by studying!</p></div>
+          <button class="btn btn-purple" onclick="switchTab('study', document.querySelectorAll('.nav-btn')[1])">OPEN STUDY</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-study" class="section">
+      <div class="header-row">
+        <div class="page-title">STUDY MODE</div>
+        <div class="page-sub">Create custom quizzes & earn +25 coins per right answer!</div>
+      </div>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));">
+        <div class="panel-box">
+          <h3 style="margin-bottom:10px;">CREATE QUIZ QUESTION</h3>
+          <input type="text" id="quizTitleInput" placeholder="Quiz Set Title..." value="My Starklet Quiz" />
+          <input type="text" id="qText" placeholder="Question..." />
+          <input type="text" id="qAns" placeholder="Correct Answer" />
+          <input type="text" id="qW1" placeholder="Wrong Choice 1" />
+          <input type="text" id="qW2" placeholder="Wrong Choice 2" />
+          <input type="text" id="qW3" placeholder="Wrong Choice 3" />
+          <button class="btn btn-purple" style="width:100%;" onclick="addStudyQ()">ADD QUESTION</button>
+          <button class="btn btn-red" style="width:100%;" onclick="clearStudyQ()">CLEAR ALL QUESTIONS</button>
+        </div>
+        <div class="panel-box">
+          <h3 id="studySetLabel" style="margin-bottom:6px;">MY STARKLET QUIZ</h3>
+          <p id="studyCountText" style="margin-bottom:12px;">Questions Ready: 3</p>
+          <div id="studyBoxBody">
+            <p style="margin-bottom:14px;">Test your knowledge and earn coins for every correct answer!</p>
+            <button class="btn" style="width:100%; font-size:1.05rem;" onclick="startStudy()">START STUDY MODE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="tab-packs" class="section">
+      <div class="header-row">
+        <div class="page-title">STARK PACKS</div>
+        <div class="page-sub">Open 1x, 3x, or 5x! Enable Limited Goomba & FNAF Packs in Admin Panel!</div>
+      </div>
+      <div class="grid" id="packsGrid"></div>
+    </div>
+
+    <div id="tab-wheel" class="section">
+      <div class="header-row">
+        <div class="page-title">DAILY SPIN WHEEL</div>
+        <div class="page-sub" id="wheelSubText">FREE SPIN READY!</div>
+      </div>
+      <div class="panel-box" style="max-width:460px; margin:0 auto; text-align:center;">
+        <canvas id="wheelCanvas" width="320" height="320"></canvas>
+        <div id="wheelResultText" style="color:#e11d48; min-height:24px; margin:8px 0;">Spin to win Coins or Limited Starks!</div>
+        <button class="btn" id="freeSpinBtn" onclick="spinWheel(true)">FREE DAILY SPIN</button>
+        <button class="btn btn-orange" id="bonusSpinBtn" onclick="spinWheel(false)">BONUS SPIN (100)</button>
+      </div>
+    </div>
+
+    <div id="tab-starks" class="section">
+      <div class="header-row">
+        <div class="page-title">MY STARKS</div>
+        <div class="page-sub"><span id="unlockedCount">1</span> / <span id="totalCount">0</span> Unlocked</div>
+      </div>
+      <div class="grid" id="starksGrid"></div>
+    </div>
+
+    <div id="tab-promo" class="section">
+      <div class="header-row">
+        <div class="page-title">SECRET PROMO CODES</div>
+        <div class="page-sub">Redeem codes for Hidden, Admin & Emerald Elite Starks!</div>
+      </div>
+      <div class="panel-box" style="max-width:480px; margin:0 auto; text-align:center;">
+        <h3 style="margin-bottom:10px;">ENTER A SECRET CODE</h3>
+        <input type="text" id="promoInput" placeholder="TYPE CODE..." style="text-align:center; text-transform:uppercase;" />
+        <button class="btn btn-purple" onclick="redeemCode()">REDEEM CODE</button>
+        <div id="promoFeedback" style="margin-top:10px;"></div>
+        <div style="background:#ffe8e8; border:3px solid var(--border-dark); border-radius:14px; padding:14px; text-align:left; margin-top:16px; font-size:0.82rem;">
+          <div style="color:#ff595e; margin-bottom:6px;">SECRET HINTS:</div>
+          <div>1. Name of this game + 2026</div>
+          <div>2. What happens when code breaks?</div>
+          <div>3. Empty space + ruler</div>
+          <div>4. Cosmic red star</div>
+          <div>5. What a dark shadow does in the night</div>
+          <div>6. Ultimate staff power (STARKADMIN)</div>
+          <div style="color:#059669; margin-top:4px;">7. Green jewel + champion (EMERALDCHAMP)</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-admin" class="section">
+      <div class="header-row">
+        <div class="page-title" style="color:#9b5de5;">ADMIN CONTROL PANEL</div>
+        <div class="page-sub">Staff & Limited Event Controls</div>
+      </div>
+      <div class="grid">
+        <div class="panel-box" style="text-align:center;">
+          <h3>COIN GENERATOR</h3>
+          <button class="btn btn-orange" onclick="addCoins(500)">+500</button>
+          <button class="btn btn-orange" onclick="addCoins(5000)">+5,000</button>
+          <button class="btn btn-orange" onclick="addCoins(50000)">+50,000</button>
+        </div>
+        <div class="panel-box" style="text-align:center;">
+          <h3>LIMITED EDITION PACKS</h3>
+          <button class="btn btn-orange" id="toggleGoombaBtn" onclick="toggleLimitedPack('goomba')">ENABLE GOOMBA PACK</button>
+          <button class="btn btn-purple" id="toggleFnafBtn" onclick="toggleLimitedPack('fnaf')">ENABLE FNAF PACK</button>
+        </div>
+        <div class="panel-box" style="text-align:center;">
+          <h3>WHEEL & UNLOCKS</h3>
+          <button class="btn" onclick="resetWheel()">RESET DAILY SPIN</button>
+          <button class="btn btn-purple" onclick="unlockEverything()">UNLOCK EVERYTHING</button>
+        </div>
+        <div class="panel-box" style="text-align:center;">
+          <h3>DANGER ZONE</h3>
+          <button class="btn btn-red" onclick="resetAll()">RESET ALL PROGRESS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box" id="modalBox"></div>
+  </div>
+  <script>
+    function renderStarkSVG(st, size) {
+      size = size || 72;
+      var cls = st.rarity === 'EmeraldElite' ? 'emerald-elite-svg' : '';
+      var top = '', face = '', extra = '';
+      if (st.ears === 'bear' || st.ears === 'freddy') {
+        top = '<circle cx="24" cy="20" r="13" fill="' + st.color + '" stroke="#000" stroke-width="6"/><circle cx="76" cy="20" r="13" fill="' + st.color + '" stroke="#000" stroke-width="6"/>';
+        if (st.ears === 'freddy') top += '<rect x="34" y="4" width="32" height="14" rx="3" fill="#1e293b" stroke="#000" stroke-width="4"/><line x1="26" y1="18" x2="74" y2="18" stroke="#000" stroke-width="5"/>';
+      } else if (st.ears === 'bonnie') {
+        top = '<rect x="24" y="2" width="14" height="20" rx="6" fill="' + st.color + '" stroke="#000" stroke-width="5"/><rect x="62" y="2" width="14" height="20" rx="6" fill="' + st.color + '" stroke="#000" stroke-width="5"/>';
+      } else if (st.ears === 'chica') {
+        top = '<polygon points="42,18 50,3 58,18" fill="#facc15" stroke="#000" stroke-width="4"/>';
+      } else if (st.ears === 'cat') {
+        top = '<polygon points="14,26 16,4 38,20" fill="' + st.color + '" stroke="#000" stroke-width="6"/><polygon points="86,26 84,4 62,20" fill="' + st.color + '" stroke="#000" stroke-width="6"/>';
+      } else if (st.ears === 'dog') {
+        top = '<polygon points="12,24 6,8 34,18" fill="' + st.color + '" stroke="#000" stroke-width="6"/><polygon points="88,24 94,8 66,18" fill="' + st.color + '" stroke="#000" stroke-width="6"/>';
+      } else if (st.ears === 'crown') {
+        top = '<polygon points="28,20 34,5 44,16 50,4 56,16 66,5 72,20" fill="#fbbf24" stroke="#000" stroke-width="5"/>';
+      } else if (st.ears === 'horns') {
+        top = '<polygon points="22,22 14,4 36,18" fill="#fef08a" stroke="#000" stroke-width="5"/><polygon points="78,22 86,4 64,18" fill="#fef08a" stroke="#000" stroke-width="5"/>';
+      } else if (st.ears === 'wings') {
+        top = '<polygon points="14,42 2,26 14,56" fill="#fff" stroke="#000" stroke-width="4"/><polygon points="86,42 98,26 86,56" fill="#fff" stroke="#000" stroke-width="4"/>';
+      } else if (st.ears === 'stem') {
+        top = '<rect x="45" y="4" width="10" height="14" rx="3" fill="#16a34a" stroke="#000" stroke-width="4"/>';
+      } else if (st.ears === 'antenna') {
+        top = '<line x1="50" y1="18" x2="50" y2="5" stroke="#000" stroke-width="5"/><circle cx="50" cy="5" r="5" fill="#38bdf8" stroke="#000" stroke-width="3"/>';
+      } else if (st.ears === 'cappy') {
+        top = '<ellipse cx="50" cy="18" rx="28" ry="8" fill="#ef4444" stroke="#000" stroke-width="5"/><path d="M28,18 C28,2 72,2 72,18 Z" fill="#ef4444" stroke="#000" stroke-width="5"/><circle cx="40" cy="11" r="5" fill="#fff" stroke="#000" stroke-width="3"/><circle cx="60" cy="11" r="5" fill="#fff" stroke="#000" stroke-width="3"/>';
+      } else if (st.ears === 'emerald') {
+        top = '<polygon points="50,2 66,16 50,24 34,16" fill="#34d399" stroke="#000" stroke-width="5"/>';
+      }
+
+      if (st.mouth === 'bear') {
+        face = '<ellipse cx="50" cy="70" rx="22" ry="14" fill="#92400e" stroke="#000" stroke-width="5"/><line x1="50" y1="60" x2="50" y2="73" stroke="#000" stroke-width="4"/><path d="M38,71 Q50,78 62,71" fill="none" stroke="#000" stroke-width="4"/>';
+      } else if (st.mouth === 'beak') {
+        face = '<polygon points="38,64 62,64 50,80" fill="#f97316" stroke="#000" stroke-width="4"/>';
+      } else if (st.mouth === 'foxy') {
+        face = '<path d="M22,34 L44,44" stroke="#000" stroke-width="6"/><circle cx="66" cy="48" r="15" fill="#000"/><ellipse cx="50" cy="70" rx="20" ry="13" fill="#fca5a5" stroke="#000" stroke-width="4"/>';
+      } else if (st.mouth === 'cat') {
+        face = '<path d="M36,70 Q50,80 64,70" fill="none" stroke="#000" stroke-width="5"/><line x1="8" y1="64" x2="24" y2="67" stroke="#000" stroke-width="4"/><line x1="92" y1="64" x2="76" y2="67" stroke="#000" stroke-width="4"/>';
+      } else if (st.mouth === 'dog') {
+        face = '<ellipse cx="50" cy="60" rx="8" ry="6" fill="#000"/><path d="M36,70 Q50,80 64,70" fill="none" stroke="#000" stroke-width="5"/><path d="M48,75 Q50,89 60,84 Q63,76 56,74" fill="#f472b6" stroke="#000" stroke-width="4"/>';
+      } else if (st.mouth === 'fangs') {
+        face = '<path d="M18,24 L42,38 M82,24 L58,38" stroke="#000" stroke-width="7"/><line x1="32" y1="74" x2="68" y2="74" stroke="#000" stroke-width="5"/><polygon points="35,74 40,63 45,74" fill="#fff" stroke="#000" stroke-width="3"/><polygon points="55,74 60,63 65,74" fill="#fff" stroke="#000" stroke-width="3"/>';
+      } else if (st.mouth === 'bot') {
+        face = '<rect x="34" y="66" width="32" height="12" rx="5" fill="#cbd5e1" stroke="#000" stroke-width="4"/>';
+      } else {
+        face = '<path d="M36,71 Q50,81 64,71" fill="none" stroke="#000" stroke-width="5"/>';
+      }
+
+      if (st.goombaFeet) {
+        extra = '<ellipse cx="32" cy="93" rx="14" ry="6" fill="#eab308" stroke="#000" stroke-width="4"/><ellipse cx="68" cy="93" rx="14" ry="6" fill="#eab308" stroke="#000" stroke-width="4"/>';
+      }
+      var eyeColor = st.eyeColor || '#ffffff';
+      return '<svg class="' + cls + '" width="' + size + '" height="' + size + '" viewBox="0 0 100 100">' +
+        extra + top +
+        '<rect x="14" y="18" width="72" height="72" rx="18" fill="' + st.color + '" stroke="#000" stroke-width="6"/>' +
+        '<circle cx="34" cy="48" r="14" fill="' + eyeColor + '" stroke="#000" stroke-width="5"/><circle cx="37" cy="48" r="8.5" fill="#000"/>' +
+        '<circle cx="66" cy="48" r="14" fill="' + eyeColor + '" stroke="#000" stroke-width="5"/><circle cx="63" cy="48" r="8.5" fill="#000"/>' +
+        face + '</svg>';
+    }
+
+    function drawPlayerStark(ctx, x, y, size) {
+      var eq = getEquipped();
+      var half = size / 2, s = size / 100;
+      ctx.save();
+      ctx.translate(x - half, y - half);
+      ctx.scale(s, s);
+      ctx.lineWidth = 6; ctx.strokeStyle = '#000'; ctx.fillStyle = eq.color;
+
+      if (eq.ears === 'bear' || eq.ears === 'freddy') {
+        ctx.beginPath(); ctx.arc(24, 20, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(76, 20, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        if (eq.ears === 'freddy') { ctx.fillStyle = '#1e293b'; ctx.fillRect(34, 4, 32, 14); ctx.strokeRect(34, 4, 32, 14); }
+      } else if (eq.ears === 'cat' || eq.ears === 'dog') {
+        ctx.beginPath(); ctx.moveTo(14, 26); ctx.lineTo(16, 4); ctx.lineTo(38, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(86, 26); ctx.lineTo(84, 4); ctx.lineTo(62, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (eq.ears === 'crown' || eq.ears === 'emerald') {
+        ctx.fillStyle = eq.ears === 'emerald' ? '#34d399' : '#fbbf24';
+        ctx.beginPath(); ctx.moveTo(28, 20); ctx.lineTo(36, 4); ctx.lineTo(50, 16); ctx.lineTo(64, 4); ctx.lineTo(72, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      if (eq.goombaFeet) {
+        ctx.fillStyle = '#eab308';
+        ctx.beginPath(); ctx.ellipse(32, 93, 14, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(68, 93, 14, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      ctx.fillStyle = eq.color;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(14, 18, 72, 72, 18);
+      else ctx.rect(14, 18, 72, 72);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = eq.eyeColor || '#ffffff';
+      ctx.beginPath(); ctx.arc(34, 48, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(66, 48, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#000';
+      ctx.beginPath(); ctx.arc(37, 48, 8.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(63, 48, 8.5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.beginPath(); ctx.arc(50, 68, 13, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      ctx.restore();
+    }
+    var STARKS = [
+      { id: 'bear', name: 'Brown Bear', color: '#b45309', ears: 'bear', mouth: 'bear', rarity: 'Common', pack: 'Classic Pack' },
+      { id: 'cat', name: 'Gray Cat', color: '#6b7280', ears: 'cat', mouth: 'cat', rarity: 'Common', pack: 'Classic Pack' },
+      { id: 'dog', name: 'Golden Pup', color: '#d97706', ears: 'dog', mouth: 'dog', rarity: 'Common', pack: 'Classic Pack' },
+      { id: 'pig', name: 'Pink Piggy', color: '#f472b6', ears: 'bear', mouth: 'smile', rarity: 'Common', pack: 'Classic Pack' },
+      { id: 'bunny', name: 'Snow Bunny', color: '#f8fafc', ears: 'cat', mouth: 'smile', rarity: 'Uncommon', pack: 'Classic Pack' },
+      { id: 'fox', name: 'Orange Fox', color: '#ea580c', ears: 'cat', mouth: 'cat', rarity: 'Rare', pack: 'Classic Pack' },
+      { id: 'emerald_bear', name: 'Emerald Bear', color: '#10b981', ears: 'emerald', mouth: 'bear', rarity: 'EmeraldElite', pack: 'Classic Pack' },
+
+      { id: 'frog', name: 'Lime Frog', color: '#22c55e', ears: 'bear', mouth: 'smile', rarity: 'Uncommon', pack: 'Wild Pack' },
+      { id: 'tiger', name: 'Royal Tiger', color: '#f59e0b', ears: 'cat', mouth: 'fangs', rarity: 'Epic', pack: 'Wild Pack' },
+      { id: 'king_lion', name: 'Sun Monarch', color: '#eab308', ears: 'crown', mouth: 'smile', rarity: 'Star', pack: 'Wild Pack' },
+      { id: 'emerald_wild', name: 'Emerald Beast', color: '#059669', ears: 'emerald', mouth: 'fangs', rarity: 'EmeraldElite', pack: 'Wild Pack' },
+
+      { id: 'shark', name: 'Chomp Shark', color: '#38bdf8', ears: 'cat', mouth: 'fangs', rarity: 'Rare', pack: 'Deep Sea Pack' },
+      { id: 'crab', name: 'Coral Crab', color: '#ef4444', ears: 'horns', mouth: 'smile', rarity: 'Uncommon', pack: 'Deep Sea Pack' },
+      { id: 'octo', name: 'Abyss Octo', color: '#8b5cf6', ears: 'bear', mouth: 'smile', rarity: 'Epic', pack: 'Deep Sea Pack' },
+      { id: 'leviathan', name: 'Tidal Leviathan', color: '#0284c7', ears: 'crown', mouth: 'fangs', rarity: 'Legendary', pack: 'Deep Sea Pack' },
+      { id: 'emerald_sea', name: 'Emerald Trident', color: '#047857', ears: 'emerald', mouth: 'smile', rarity: 'EmeraldElite', pack: 'Deep Sea Pack' },
+
+      { id: 'imp', name: 'Crimson Imp', color: '#dc2626', ears: 'horns', mouth: 'fangs', rarity: 'Rare', pack: 'Crimson Pack' },
+      { id: 'devil', name: 'Ruby Fiend', color: '#991b1b', ears: 'horns', mouth: 'fangs', rarity: 'Epic', pack: 'Crimson Pack' },
+      { id: 'phoenix', name: 'Blaze Crest', color: '#f97316', ears: 'crown', mouth: 'smile', rarity: 'Legendary', pack: 'Crimson Pack' },
+      { id: 'chroma_wolf', name: 'Prism Wolf', color: '#a855f7', ears: 'cat', mouth: 'cat', rarity: 'Chroma', pack: 'Crimson Pack' },
+      { id: 'emerald_ruby', name: 'Emerald Flame', color: '#10b981', ears: 'emerald', mouth: 'fangs', rarity: 'EmeraldElite', pack: 'Crimson Pack' },
+
+      { id: 'bot', name: 'Retro Bot', color: '#ef4444', ears: 'antenna', mouth: 'bot', rarity: 'Rare', pack: 'Cosmic Vault' },
+      { id: 'cyber_bot', name: 'Aqua Droid', color: '#06b6d4', ears: 'antenna', mouth: 'bot', rarity: 'Epic', pack: 'Cosmic Vault' },
+      { id: 'astro_king', name: 'Galaxy Ruler', color: '#4f46e5', ears: 'crown', mouth: 'bot', rarity: 'ChromaElite', pack: 'Cosmic Vault' },
+      { id: 'emerald_nova', name: 'Emerald Quasar', color: '#065f46', ears: 'emerald', mouth: 'bot', rarity: 'EmeraldElite', pack: 'Cosmic Vault' },
+
+      { id: 'jade_cat', name: 'Jade Kitten', color: '#34d399', ears: 'cat', mouth: 'cat', rarity: 'Rare', pack: 'Emerald Vault' },
+      { id: 'emerald_king', name: 'Emerald Emperor', color: '#059669', ears: 'crown', mouth: 'smile', rarity: 'EmeraldElite', pack: 'Emerald Vault' },
+      { id: 'emerald_dragon', name: 'Emerald Wyrm', color: '#047857', ears: 'horns', mouth: 'fangs', rarity: 'EmeraldElite', pack: 'Emerald Vault' },
+
+      { id: 'goomba', name: 'Classic Goomba', color: '#9a3412', ears: 'none', mouth: 'fangs', goombaFeet: true, rarity: 'Common', pack: 'Goomba Pack' },
+      { id: 'goombrat', name: 'Goombrat', color: '#ea580c', ears: 'stem', mouth: 'fangs', goombaFeet: true, rarity: 'Uncommon', pack: 'Goomba Pack' },
+      { id: 'paragoomba', name: 'Paragoomba', color: '#b45309', ears: 'wings', mouth: 'fangs', goombaFeet: true, rarity: 'Rare', pack: 'Goomba Pack' },
+      { id: 'bone_goomba', name: 'Bone Goomba', color: '#e2e8f0', ears: 'horns', mouth: 'fangs', goombaFeet: true, rarity: 'Epic', pack: 'Goomba Pack' },
+      { id: 'cappy', name: 'Cappy Goomba', color: '#9a3412', ears: 'cappy', mouth: 'fangs', goombaFeet: true, rarity: 'Legendary', pack: 'Goomba Pack' },
+      { id: 'king_goomba', name: 'King Goomba', color: '#854d0e', ears: 'crown', mouth: 'fangs', goombaFeet: true, rarity: 'Chroma', pack: 'Goomba Pack' },
+      { id: 'emerald_goomba', name: 'Emerald Goomba', color: '#10b981', ears: 'emerald', mouth: 'fangs', goombaFeet: true, rarity: 'EmeraldElite', pack: 'Goomba Pack' },
+
+      { id: 'freddy', name: 'Freddy Fazbear', color: '#92400e', ears: 'freddy', mouth: 'bear', rarity: 'Uncommon', pack: 'FNAF Pack' },
+      { id: 'bonnie', name: 'Bonnie Bunny', color: '#6366f1', ears: 'bonnie', mouth: 'smile', rarity: 'Uncommon', pack: 'FNAF Pack' },
+      { id: 'chica', name: 'Chica Chicken', color: '#facc15', ears: 'chica', mouth: 'beak', rarity: 'Rare', pack: 'FNAF Pack' },
+      { id: 'foxy', name: 'Foxy Pirate', color: '#dc2626', ears: 'cat', mouth: 'foxy', rarity: 'Epic', pack: 'FNAF Pack' },
+      { id: 'golden_freddy', name: 'Golden Freddy', color: '#eab308', ears: 'freddy', mouth: 'bear', eyeColor: '#000', rarity: 'Legendary', pack: 'FNAF Pack' },
+      { id: 'springtrap', name: 'Springtrap', color: '#65a30d', ears: 'bonnie', mouth: 'fangs', rarity: 'Chroma', pack: 'FNAF Pack' },
+      { id: 'emerald_freddy', name: 'Emerald Freddy', color: '#10b981', ears: 'freddy', mouth: 'bear', rarity: 'EmeraldElite', pack: 'FNAF Pack' },
+
+      { id: 'party', name: 'Party Stark', color: '#ec4899', ears: 'bear', mouth: 'dog', rarity: 'Limited', pack: 'Wheel' },
+      { id: 'jackpot', name: 'Jackpot Golem', color: '#10b981', ears: 'crown', mouth: 'bot', rarity: 'Limited', pack: 'Wheel' },
+      { id: 'stark2026', name: 'Starter Hero', color: '#f87171', ears: 'crown', mouth: 'smile', rarity: 'Hidden', pack: 'Promo' },
+      { id: 'glitch404', name: 'Glitch Stark', color: '#334155', ears: 'antenna', mouth: 'bot', eyeColor: '#34d399', rarity: 'Hidden', pack: 'Promo' },
+      { id: 'voidking', name: 'Void Emperor', color: '#312e81', ears: 'cat', mouth: 'smile', rarity: 'Hidden', pack: 'Promo' },
+      { id: 'redstar', name: 'Scarlet Astral', color: '#991b1b', ears: 'crown', mouth: 'smile', rarity: 'Hidden', pack: 'Promo' },
+      { id: 'lurker', name: 'Shadow Lurker', color: '#1e293b', ears: 'cat', mouth: 'fangs', rarity: 'Hidden', pack: 'Promo' },
+      { id: 'starkadmin', name: 'Overlord Admin', color: '#7e22ce', ears: 'crown', mouth: 'bot', eyeColor: '#fde047', rarity: 'Admin', pack: 'Promo' },
+      { id: 'emerald_champ', name: 'Emerald Sovereign', color: '#10b981', ears: 'emerald', mouth: 'smile', eyeColor: '#fef08a', rarity: 'EmeraldElite', pack: 'Promo' }
+    ];
+
+    var PACKS = [
+      { name: 'Classic Pack', cost: 25, color: '#ff595e', bg: '#ffe5e5' },
+      { name: 'Wild Pack', cost: 40, color: '#22c55e', bg: '#e6f9ec' },
+      { name: 'Deep Sea Pack', cost: 60, color: '#0ea5e9', bg: '#e0f2fe' },
+      { name: 'Crimson Pack', cost: 85, color: '#ef4444', bg: '#fee2e2' },
+      { name: 'Cosmic Vault', cost: 150, color: '#9b5de5', bg: '#f3e8ff' },
+      { name: 'Emerald Vault', cost: 220, color: '#10b981', bg: '#d1fae5' },
+      { name: 'Goomba Pack', cost: 100, color: '#b45309', bg: '#fef3c7', limitedKey: 'goomba' },
+      { name: 'FNAF Pack', cost: 125, color: '#7e22ce', bg: '#ede9fe', limitedKey: 'fnaf' }
+    ];
+
+    var PROMOS = {
+      'STARKLET2026': { id: 'stark2026', coins: 200, label: 'Starter Hero + 200 Coins!' },
+      'ERROR404': { id: 'glitch404', coins: 100, label: 'Glitch Stark + 100 Coins!' },
+      'GLITCH404': { id: 'glitch404', coins: 100, label: 'Glitch Stark + 100 Coins!' },
+      'VOIDKING': { id: 'voidking', coins: 150, label: 'Void Emperor + 150 Coins!' },
+      'REDSTAR': { id: 'redstar', coins: 250, label: 'Scarlet Astral + 250 Coins!' },
+      'LURKER': { id: 'lurker', coins: 150, label: 'Shadow Lurker + 150 Coins!' },
+      'STARKADMIN': { id: 'starkadmin', coins: 1000, label: 'Overlord Admin + Admin Panel + 1000 Coins!' },
+      'EMERALDCHAMP': { id: 'emerald_champ', coins: 500, label: 'Emerald Sovereign + 500 Coins!' }
+    };
+    var state = JSON.parse(localStorage.getItem('starklet_v10_save')) || {
+      coins: 150,
+      unlocked: ['bear'],
+      equipped: 'bear',
+      freeSpinUsed: false,
+      adminUnlocked: false,
+      limitedPacks: { goomba: false, fnaf: false },
+      studyList: [
+        { q: 'Which tier in Starklet glows bright green and bounces?', a: 'EmeraldElite', opts: ['EmeraldElite', 'Common', 'Uncommon', 'Hidden'] },
+        { q: 'Which Stark do you start the game with?', a: 'Brown Bear', opts: ['Brown Bear', 'Freddy Fazbear', 'Classic Goomba', 'Party Stark'] },
+        { q: 'What is 9 x 7?', a: '63', opts: ['63', '54', '72', '56'] }
+      ]
+    };
+
+    function save() {
+      localStorage.setItem('starklet_v10_save', JSON.stringify(state));
+      renderAll();
+    }
+
+    function getEquipped() {
+      for (var i = 0; i < STARKS.length; i++) if (STARKS[i].id === state.equipped) return STARKS[i];
+      return STARKS[0];
+    }
+
+    function switchTab(name, btn) {
+      var secs = document.querySelectorAll('.section');
+      for (var i = 0; i < secs.length; i++) secs[i].classList.remove('active');
+      document.getElementById('tab-' + name).classList.add('active');
+      var btns = document.querySelectorAll('.nav-btn');
+      for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+      if (btn) btn.classList.add('active');
+      renderAll();
+    }
+
+    function renderAll() {
+      document.getElementById('coinDisplay').textContent = state.coins;
+      if (state.adminUnlocked) document.getElementById('adminNavBtn').classList.add('unlocked');
+
+      var eq = getEquipped();
+      var eqBox = document.getElementById('equippedBox');
+      document.getElementById('equippedSvgWrap').innerHTML = renderStarkSVG(eq, 74);
+      document.getElementById('equippedName').textContent = eq.name;
+      var eqR = document.getElementById('equippedRarity');
+      eqR.textContent = eq.rarity === 'EmeraldElite' ? 'Emerald Elite' : eq.rarity;
+      eqR.className = 'badge r-' + eq.rarity;
+      if (eq.rarity === 'EmeraldElite') eqBox.classList.add('emerald-elite-card');
+      else eqBox.classList.remove('emerald-elite-card');
+
+      var pHtml = '';
+      for (var i = 0; i < PACKS.length; i++) {
+        var p = PACKS[i];
+        if (p.limitedKey && (!state.limitedPacks || !state.limitedPacks[p.limitedKey])) continue;
+        var limTag = p.limitedKey ? '<div class="badge r-Limited">LIMITED EVENT</div>' : '';
+        pHtml += '<div class="card" style="background:' + p.bg + ';">' +
+          '<div>' + limTag +
+            '<div style="width:56px;height:78px;background:' + p.color + ';border:4px solid #3d1414;border-radius:10px;margin:4px auto 10px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#fff;text-shadow:2px 2px 0 #3d1414;">?</div>' +
+            '<h3>' + p.name + '</h3>' +
+            '<div style="color:#d97706;font-size:0.85rem;margin-bottom:6px;">' + p.cost + ' Coins each</div>' +
+          '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:5px;">' +
+            '<button class="btn" onclick="openPack(\'' + p.name + '\',1)">1x (' + p.cost + ')</button>' +
+            '<button class="btn btn-orange" onclick="openPack(\'' + p.name + '\',3)">3x (' + (p.cost * 3) + ')</button>' +
+            '<button class="btn btn-blue" onclick="openPack(\'' + p.name + '\',5)">5x (' + (p.cost * 5) + ')</button>' +
+          '</div></div>';
+      }
+      document.getElementById('packsGrid').innerHTML = pHtml;
+
+      document.getElementById('unlockedCount').textContent = state.unlocked.length;
+      document.getElementById('totalCount').textContent = STARKS.length;
+      var sHtml = '';
+      for (var k = 0; k < STARKS.length; k++) {
+        var st = STARKS[k];
+        var un = state.unlocked.indexOf(st.id) !== -1;
+        var isEq = state.equipped === st.id;
+        var cardCls = 'card' + (!un ? ' locked' : '') + (un && st.rarity === 'EmeraldElite' ? ' emerald-elite-card' : '');
+        var rLabel = st.rarity === 'EmeraldElite' ? 'Emerald Elite' : st.rarity;
+        sHtml += '<div class="' + cardCls + '" style="' + (isEq ? 'background:#fef9c3;border-color:#ca8a04;' : '') + '">' +
+          '<div>' + renderStarkSVG(st, 74) +
+            '<div style="margin-top:4px;">' + (un ? st.name : '???') + '</div>' +
+            '<div class="badge r-' + st.rarity + '">' + rLabel + '</div></div>' +
+          '<div>' + (isEq ? '<button class="btn btn-orange">EQUIPPED</button>' :
+             (un ? '<button class="btn" onclick="equipStark(\'' + st.id + '\')">EQUIP</button>' :
+              '<div style="font-size:0.8rem;margin-top:6px;">LOCKED</div>')) + '</div></div>';
+      }
+      document.getElementById('starksGrid').innerHTML = sHtml;
+
+      if (document.getElementById('toggleGoombaBtn')) {
+        document.getElementById('toggleGoombaBtn').textContent = (state.limitedPacks && state.limitedPacks.goomba) ? 'DISABLE GOOMBA PACK' : 'ENABLE GOOMBA PACK';
+        document.getElementById('toggleFnafBtn').textContent = (state.limitedPacks && state.limitedPacks.fnaf) ? 'DISABLE FNAF PACK' : 'ENABLE FNAF PACK';
+      }
+      document.getElementById('wheelSubText').textContent = state.freeSpinUsed ? 'DAILY SPIN USED' : 'FREE SPIN READY!';
+      document.getElementById('freeSpinBtn').disabled = state.freeSpinUsed;
+      document.getElementById('studyCountText').textContent = 'Questions Ready: ' + state.studyList.length;
+      drawWheel();
+    }
+
+    function equipStark(id) { state.equipped = id; save(); }
+
+    function openPack(packName, count) {
+      var pack = null;
+      for (var i = 0; i < PACKS.length; i++) if (PACKS[i].name === packName) pack = PACKS[i];
+      var cost = pack.cost * count;
+      if (state.coins < cost) { alert('Not enough coins!'); return; }
+      state.coins -= cost;
+
+      var pool = [];
+      for (var j = 0; j < STARKS.length; j++) if (STARKS[j].pack === packName) pool.push(STARKS[j]);
+      var weights = { Common: 45, Uncommon: 28, Rare: 14, Epic: 7, Legendary: 3, Chroma: 1.5, ChromaElite: 1, Star: 1.5, EmeraldElite: 1.2 };
+      var weighted = [];
+      for (var m = 0; m < pool.length; m++) {
+        var w = Math.max(1, Math.round((weights[pool[m].rarity] || 5) * 2));
+        for (var n = 0; n < w; n++) weighted.push(pool[m]);
+      }
+
+      var results = [];
+      for (var c = 0; c < count; c++) {
+        var won = weighted[Math.floor(Math.random() * weighted.length)];
+        var isNew = state.unlocked.indexOf(won.id) === -1;
+        if (isNew) state.unlocked.push(won.id);
+        results.push({ stark: won, isNew: isNew });
+      }
+      save();
+
+      var modal = document.getElementById('modalOverlay');
+      var box = document.getElementById('modalBox');
+      modal.classList.add('open');
+      box.innerHTML =
+        '<h2 style="color:#ff595e;margin-bottom:16px;">OPENING ' + packName.toUpperCase() + '...</h2>' +
+        '<div class="pack-shaking" style="width:110px;height:150px;background:' + pack.color + ';border:5px solid #3d1414;border-radius:18px;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:3rem;color:#fff;text-shadow:3px 3px 0 #3d1414;box-shadow:0 8px 0 #3d1414;">?</div>' +
+        '<div style="color:#64748b;margin-top:10px;">GET READY...</div>';
+
+      setTimeout(function() {
+        var itemsHtml = '';
+        for (var r = 0; r < results.length; r++) {
+          var item = results[r];
+          var eCls = item.stark.rarity === 'EmeraldElite' ? ' emerald-elite-card' : '';
+          itemsHtml += '<div class="card reveal-card' + eCls + '" style="width:132px;padding:10px;animation-delay:' + (r * 0.12) + 's;">' +
+            renderStarkSVG(item.stark, 62) +
+            '<div style="font-size:0.85rem;margin-top:4px;">' + item.stark.name + '</div>' +
+            '<div class="badge r-' + item.stark.rarity + '">' + (item.stark.rarity === 'EmeraldElite' ? 'Emerald Elite' : item.stark.rarity) + '</div>' +
+            '<div style="font-size:0.75rem;color:' + (item.isNew ? '#16a34a' : '#64748b') + ';">' + (item.isNew ? 'NEW!' : 'DUPLICATE') + '</div></div>';
+        }
+        box.innerHTML =
+          '<h2 style="color:#ff595e;margin-bottom:12px;">' + packName.toUpperCase() + ' (' + count + 'x)</h2>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:14px;">' + itemsHtml + '</div>' +
+          '<button class="btn" onclick="closeModal()">AWESOME!</button>';
+      }, 900);
+    }
+    var wheelAngle = 0, wheelSpinning = false;
+    var wheelSlices = [
+      { label: 'PARTY STARK', color: '#f472b6', type: 'stark', id: 'party' },
+      { label: '150 COINS', color: '#60a5fa', type: 'coins', val: 150 },
+      { label: '25 COINS', color: '#fca5a5', type: 'coins', val: 25 },
+      { label: 'JACKPOT GOLEM', color: '#34d399', type: 'stark', id: 'jackpot' },
+      { label: '300 COINS', color: '#c084fc', type: 'coins', val: 300 },
+      { label: '75 COINS', color: '#fdba74', type: 'coins', val: 75 },
+      { label: '500 COINS', color: '#f87171', type: 'coins', val: 500 },
+      { label: '50 COINS', color: '#fde047', type: 'coins', val: 50 }
+    ];
+
+    function drawWheel() {
+      var canvas = document.getElementById('wheelCanvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d'), cx = 160, cy = 160, r = 140;
+      ctx.clearRect(0, 0, 320, 320);
+      var arc = (Math.PI * 2) / wheelSlices.length;
+      for (var i = 0; i < wheelSlices.length; i++) {
+        var a = wheelAngle + i * arc;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, a, a + arc);
+        ctx.fillStyle = wheelSlices[i].color; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#3d1414'; ctx.stroke();
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(a + arc / 2);
+        ctx.fillStyle = '#3d1414'; ctx.font = "11px 'Titan One', 'Arial Black', cursive";
+        ctx.fillText(wheelSlices[i].label, 38, 4); ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, 22, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(148, 6); ctx.lineTo(172, 6); ctx.lineTo(160, 28); ctx.fillStyle = '#ef4444'; ctx.fill(); ctx.stroke();
+    }
+
+    function spinWheel(isFree) {
+      if (wheelSpinning || (isFree && state.freeSpinUsed)) return;
+      if (!isFree) { if (state.coins < 100) { alert('Need 100 Coins!'); return; } state.coins -= 100; }
+      else state.freeSpinUsed = true;
+      wheelSpinning = true;
+      document.getElementById('wheelResultText').textContent = 'SPINNING...';
+      document.getElementById('freeSpinBtn').disabled = true;
+      document.getElementById('bonusSpinBtn').disabled = true;
+      var startAngle = wheelAngle, spinAmount = (Math.PI * 10) + Math.random() * (Math.PI * 4), startTime = performance.now();
+      function animWheel(now) {
+        var t = Math.min(1, (now - startTime) / 2500);
+        wheelAngle = startAngle + spinAmount * (1 - Math.pow(1 - t, 3));
+        drawWheel();
+        if (t < 1) requestAnimationFrame(animWheel);
+        else {
+          wheelSpinning = false;
+          document.getElementById('bonusSpinBtn').disabled = false;
+          var arc = (Math.PI * 2) / wheelSlices.length;
+          var pAng = (Math.PI * 1.5 - wheelAngle) % (Math.PI * 2);
+          if (pAng < 0) pAng += Math.PI * 2;
+          var slice = wheelSlices[Math.floor(pAng / arc) % wheelSlices.length];
+          if (slice.type === 'coins') { state.coins += slice.val; document.getElementById('wheelResultText').textContent = 'YOU WON ' + slice.label + '!'; }
+          else if (state.unlocked.indexOf(slice.id) === -1) { state.unlocked.push(slice.id); document.getElementById('wheelResultText').textContent = 'UNLOCKED ' + slice.label + '!'; }
+          else { state.coins += 300; document.getElementById('wheelResultText').textContent = 'DUPLICATE! +300 COINS!'; }
+          save();
+        }
+      }
+      requestAnimationFrame(animWheel);
+    }
+
+    function redeemCode() {
+      var code = document.getElementById('promoInput').value.trim().toUpperCase();
+      var fb = document.getElementById('promoFeedback');
+      if (PROMOS[code]) {
+        var p = PROMOS[code];
+        if (state.unlocked.indexOf(p.id) === -1) state.unlocked.push(p.id);
+        state.coins += p.coins;
+        if (code === 'STARKADMIN') state.adminUnlocked = true;
+        save(); fb.style.color = '#16a34a'; fb.textContent = 'REDEEMED: ' + p.label;
+      } else { fb.style.color = '#dc2626'; fb.textContent = 'INVALID CODE! Check the Secret Hints.'; }
+    }
+
+    var studyIdx = 0, studyScore = 0;
+    function addStudyQ() {
+      var title = document.getElementById('quizTitleInput').value.trim();
+      var q = document.getElementById('qText').value.trim(), a = document.getElementById('qAns').value.trim();
+      var w1 = document.getElementById('qW1').value.trim(), w2 = document.getElementById('qW2').value.trim(), w3 = document.getElementById('qW3').value.trim();
+      if (!q || !a || !w1) { alert('Enter Question, Correct Answer & Wrong Choice 1!'); return; }
+      var opts = [a, w1]; if (w2) opts.push(w2); if (w3) opts.push(w3);
+      state.studyList.push({ q: q, a: a, opts: opts });
+      if (title) document.getElementById('studySetLabel').textContent = title.toUpperCase();
+      ['qText','qAns','qW1','qW2','qW3'].forEach(function(id){ document.getElementById(id).value = ''; });
+      save();
+    }
+    function clearStudyQ() { state.studyList = []; save(); }
+    function startStudy() { if (!state.studyList.length) { alert('Add at least 1 question first!'); return; } studyIdx = 0; studyScore = 0; showStudyQ(); }
+    function showStudyQ() {
+      var box = document.getElementById('studyBoxBody');
+      if (studyIdx >= state.studyList.length) {
+        var reward = Math.round(studyScore * 25 * (getEquipped().rarity === 'EmeraldElite' ? 1.5 : 1));
+        state.coins += reward; save();
+        box.innerHTML = '<h3 style="color:#16a34a;margin:10px 0;">STUDY COMPLETE!</h3><div>Score: ' + studyScore + ' / ' + state.studyList.length + '</div><div style="color:#d97706;margin:8px 0;">+' + reward + ' COINS EARNED!</div><button class="btn btn-purple" style="width:100%;" onclick="startStudy()">PLAY AGAIN</button>';
+        return;
+      }
+      var item = state.studyList[studyIdx], choices = item.opts.slice().sort(function() { return Math.random() - 0.5; }), btns = '';
+      for (var i = 0; i < choices.length; i++) btns += '<button class="btn" style="margin:0;" onclick="pickStudyAns(\'' + choices[i].replace(/'/g, "\\'") + '\')">' + choices[i] + '</button>';
+      box.innerHTML = '<div style="background:#ffe8e8;border:3px solid #3d1414;border-radius:14px;padding:14px;margin-bottom:10px;">Q' + (studyIdx + 1) + ': ' + item.q + '</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">' + btns + '</div>';
+    }
+    function pickStudyAns(ans) { if (ans === state.studyList[studyIdx].a) studyScore++; studyIdx++; showStudyQ(); }
+
+    function addCoins(n) { state.coins += n; save(); }
+    function resetWheel() { state.freeSpinUsed = false; save(); }
+    function toggleLimitedPack(key) { if (!state.limitedPacks) state.limitedPacks = { goomba: false, fnaf: false }; state.limitedPacks[key] = !state.limitedPacks[key]; save(); }
+    function unlockEverything() {
+      state.unlocked = STARKS.map(function(s){ return s.id; });
+      state.coins += 50000; state.freeSpinUsed = false; state.limitedPacks = { goomba: true, fnaf: true }; save();
+    }
+    function resetAll() { localStorage.removeItem('starklet_v10_save'); location.reload(); }
+
+    var gameLoop = null;
+    function closeModal() { if (gameLoop) clearInterval(gameLoop); document.getElementById('modalOverlay').classList.remove('open'); save(); }
+    function startGame(mode) {
+      if (gameLoop) clearInterval(gameLoop);
+      document.getElementById('modalOverlay').classList.add('open');
+      var box = document.getElementById('modalBox');
+      var eq = getEquipped();
+      var mult = eq.rarity === 'EmeraldElite' ? 1.5 : 1;
+      var banked = 0;
+
+      window.bankAndExit = function() { state.coins += Math.round(banked * mult); closeModal(); };
+
+      if (mode === 'td') {
+        var wave = 1, cash = 100, lives = 20, towers = [], balloons = [], shots = [], tick = 0, selectedTower = null;
+        var path = [{x:0,y:70},{x:180,y:70},{x:180,y:270},{x:400,y:270},{x:400,y:110},{x:640,y:110},{x:640,y:310},{x:740,y:310}];
+        box.innerHTML =
+          '<h2 style="color:#ff595e;">TOWER DEFENSE — WAVE <span id="wNum">1</span></h2>' +
+          '<div style="display:flex;justify-content:center;gap:18px;font-size:0.9rem;margin:4px 0;">' +
+            '<span style="color:#16a34a;">CASH: $<span id="tdCash">100</span></span>' +
+            '<span style="color:#ef4444;">LIVES: <span id="tdLives">20</span></span>' +
+            '<span style="color:#d97706;">BANKED: +<span id="bCoins">0</span> COINS</span></div>' +
+          '<canvas id="gCanvas" width="740" height="370"></canvas>' +
+          '<div id="tdControls" style="margin:6px 0;min-height:38px;font-size:0.85rem;">Click green grass to place ' + eq.name + ' ($50) or click a placed Stark to UPGRADE!</div>' +
+          '<button class="btn" onclick="bankAndExit()">EXIT & BANK COINS</button>';
+        var c = document.getElementById('gCanvas'), ctx = c.getContext('2d');
+        window.upgradeSelectedTower = function() {
+          if (!selectedTower) return;
+          var upCost = selectedTower.lv * 60;
+          if (cash < upCost) { alert('Need $' + upCost + ' cash!'); return; }
+          cash -= upCost; selectedTower.lv++; selectedTower.dmg += 1; selectedTower.range += 22; selectedTower.rate = Math.max(8, selectedTower.rate - 4);
+          document.getElementById('tdCash').textContent = cash; updateTowerPanel();
+        };
+        function updateTowerPanel() {
+          var ctrl = document.getElementById('tdControls');
+          if (!selectedTower) { ctrl.innerHTML = 'Click green grass to place ' + eq.name + ' ($50) or click a placed Stark to UPGRADE!'; return; }
+          ctrl.innerHTML = 'SELECTED ' + eq.name.toUpperCase() + ' (LV.' + selectedTower.lv + ' | DMG ' + selectedTower.dmg + ') <button class="btn btn-orange" style="margin:0 0 0 8px;padding:5px 12px;" onclick="upgradeSelectedTower()">UPGRADE ($' + (selectedTower.lv * 60) + ')</button>';
+        }
+        c.onclick = function(e) {
+          var r = c.getBoundingClientRect(), mx = (e.clientX - r.left) * (c.width / r.width), my = (e.clientY - r.top) * (c.height / r.height);
+          for (var i = 0; i < towers.length; i++) if (Math.hypot(towers[i].x - mx, towers[i].y - my) < 26) { selectedTower = towers[i]; updateTowerPanel(); return; }
+          if (cash < 50) { alert('Need $50 cash! Pop balloons to earn more.'); return; }
+          cash -= 50; document.getElementById('tdCash').textContent = cash;
+          var nt = { x: mx, y: my, lv: 1, dmg: 1, range: 115, rate: 26, cd: 0 }; towers.push(nt); selectedTower = nt; updateTowerPanel();
+        };
+        var bColors = ['#ef4444','#3b82f6','#22c55e','#eab308','#a855f7'];
+        gameLoop = setInterval(function() {
+          tick++;
+          if (tick % Math.max(16, 48 - wave * 2) === 0) balloons.push({ x: path[0].x, y: path[0].y, wp: 1, hp: Math.ceil(wave * 1.4), color: bColors[Math.min(4, Math.floor(wave / 2))] });
+          if (tick % 420 === 0) { wave++; banked += 25; document.getElementById('wNum').textContent = wave; document.getElementById('bCoins').textContent = banked; }
+          ctx.fillStyle = '#4ade80'; ctx.fillRect(0, 0, 740, 370);
+          ctx.lineWidth = 38; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#d97706';
+          ctx.beginPath(); ctx.moveTo(path[0].x, path[0].y); for (var p = 1; p < path.length; p++) ctx.lineTo(path[p].x, path[p].y); ctx.stroke();
+          for (var i = 0; i < towers.length; i++) {
+            var t = towers[i];
+            if (selectedTower === t) { ctx.beginPath(); ctx.arc(t.x, t.y, t.range, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#fff'; ctx.stroke(); }
+            drawPlayerStark(ctx, t.x, t.y, 42);
+            ctx.fillStyle = '#fff'; ctx.font = "12px 'Titan One', 'Arial Black', cursive"; ctx.fillText('LV' + t.lv, t.x - 14, t.y + 30);
+            if (--t.cd <= 0) for (var b = 0; b < balloons.length; b++) if (Math.hypot(balloons[b].x - t.x, balloons[b].y - t.y) <= t.range) { shots.push({ x: t.x, y: t.y, tar: balloons[b], dmg: t.dmg }); t.cd = t.rate; break; }
+          }
+          for (var s = shots.length - 1; s >= 0; s--) {
+            var sh = shots[s]; if (!sh.tar || sh.tar.hp <= 0) { shots.splice(s, 1); continue; }
+            var dx = sh.tar.x - sh.x, dy = sh.tar.y - sh.y, d = Math.hypot(dx, dy);
+            if (d < 12) { sh.tar.hp -= sh.dmg; shots.splice(s, 1); }
+            else { sh.x += (dx / d) * 10; sh.y += (dy / d) * 10; ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(sh.x, sh.y, 6, 0, Math.PI * 2); ctx.fill(); }
+          }
+          for (var k = balloons.length - 1; k >= 0; k--) {
+            var bl = balloons[k];
+            if (bl.hp <= 0) { balloons.splice(k, 1); cash += 12; banked += 8; document.getElementById('tdCash').textContent = cash; document.getElementById('bCoins').textContent = banked; continue; }
+            var wp = path[bl.wp], vx = wp.x - bl.x, vy = wp.y - bl.y, dist = Math.hypot(vx, vy), spd = 1.6 + wave * 0.08;
+            if (dist < spd) { bl.wp++; if (bl.wp >= path.length) { balloons.splice(k, 1); lives--; document.getElementById('tdLives').textContent = lives; if (lives <= 0) { alert('Game Over!'); window.bankAndExit(); return; } continue; } }
+            else { bl.x += (vx / dist) * spd; bl.y += (vy / dist) * spd; }
+            ctx.fillStyle = bl.color; ctx.beginPath(); ctx.ellipse(bl.x, bl.y, 13, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#3d1414'; ctx.stroke();
+          }
+        }, 30);
+      }
+      else if (mode === 'brawl') {
+        var px = 340, py = 180, hp = 100, xp = 0, nextXp = 40, lv = 1, dmg = 1, fireRate = 24, cd = 0, magnet = 45, moveSpd = 4.5, monsters = [], shots = [], drops = [], keys = {}, t = 0, paused = false;
+        box.innerHTML =
+          '<h2 style="color:#ff595e;">MONSTER BRAWL — LV.<span id="mbLv">1</span></h2>' +
+          '<div style="display:flex;justify-content:center;gap:16px;font-size:0.85rem;"><span style="color:#ef4444;">HP: <span id="mbHp">100</span></span><span style="color:#3b82f6;">XP: <span id="mbXp">0</span>/<span id="mbNext">40</span></span><span style="color:#d97706;">BANKED: +<span id="bCoins">0</span></span></div>' +
+          '<canvas id="gCanvas" width="680" height="350"></canvas>' +
+          '<div id="mbUpgradeBar" style="min-height:42px;margin:4px 0;font-size:0.82rem;">Move with WASD/Arrows or Mouse! Your Stark auto-blasts monsters!</div>' +
+          '<button class="btn" onclick="bankAndExit()">EXIT & BANK COINS</button>';
+        var c = document.getElementById('gCanvas'), ctx = c.getContext('2d');
+        window.onkeydown = function(e) { keys[e.key.toLowerCase()] = true; }; window.onkeyup = function(e) { keys[e.key.toLowerCase()] = false; };
+        c.onmousemove = function(e) { if (paused) return; var r = c.getBoundingClientRect(); px = (e.clientX - r.left) * (c.width / r.width); py = (e.clientY - r.top) * (c.height / r.height); };
+        window.pickBrawlUpgrade = function(type) {
+          if (type === 'dmg') dmg += 1; else if (type === 'rate') fireRate = Math.max(6, fireRate - 4); else if (type === 'mag') magnet += 35;
+          paused = false; document.getElementById('mbUpgradeBar').innerHTML = 'UPGRADE APPLIED! Keep surviving!';
+        };
+        gameLoop = setInterval(function() {
+          if (paused) return; t++;
+          if (keys['w'] || keys['arrowup']) py = Math.max(20, py - moveSpd); if (keys['s'] || keys['arrowdown']) py = Math.min(330, py + moveSpd);
+          if (keys['a'] || keys['arrowleft']) px = Math.max(20, px - moveSpd); if (keys['d'] || keys['arrowright']) px = Math.min(660, px + moveSpd);
+          if (t % Math.max(14, 42 - lv * 2) === 0) {
+            var edge = Math.floor(Math.random() * 4);
+            monsters.push({ x: edge === 0 ? 0 : (edge === 1 ? 680 : Math.random() * 680), y: edge === 2 ? 0 : (edge === 3 ? 350 : Math.random() * 350), hp: 1 + Math.floor(lv / 2), spd: 1.4 + lv * 0.1 });
+          }
+          if (--cd <= 0 && monsters.length > 0) {
+            var near = monsters[0], bestD = 9999;
+            for (var i = 0; i < monsters.length; i++) { var d = Math.hypot(monsters[i].x - px, monsters[i].y - py); if (d < bestD) { bestD = d; near = monsters[i]; } }
+            var ang = Math.atan2(near.y - py, near.x - px);
+            shots.push({ x: px, y: py, vx: Math.cos(ang) * 9, vy: Math.sin(ang) * 9 }); cd = fireRate;
+          }
+          ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 680, 350);
+          drawPlayerStark(ctx, px, py, 42);
+          for (var s = shots.length - 1; s >= 0; s--) {
+            shots[s].x += shots[s].vx; shots[s].y += shots[s].vy;
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(shots[s].x, shots[s].y, 6, 0, Math.PI * 2); ctx.fill();
+            if (shots[s].x < 0 || shots[s].x > 680 || shots[s].y < 0 || shots[s].y > 350) shots.splice(s, 1);
+          }
+          for (var m = monsters.length - 1; m >= 0; m--) {
+            var mo = monsters[m], a = Math.atan2(py - mo.y, px - mo.x);
+            mo.x += Math.cos(a) * mo.spd; mo.y += Math.sin(a) * mo.spd;
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(mo.x - 14, mo.y - 14, 28, 28); ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.strokeRect(mo.x - 14, mo.y - 14, 28, 28);
+            for (var s2 = shots.length - 1; s2 >= 0; s2--) if (Math.hypot(mo.x - shots[s2].x, mo.y - shots[s2].y) < 18) { mo.hp -= dmg; shots.splice(s2, 1); break; }
+            if (mo.hp <= 0) { drops.push({ x: mo.x, y: mo.y }); monsters.splice(m, 1); continue; }
+            if (Math.hypot(mo.x - px, mo.y - py) < 24) { hp -= 1; document.getElementById('mbHp').textContent = hp; if (hp <= 0) { alert('Defeated!'); window.bankAndExit(); return; } }
+          }
+          for (var dr = drops.length - 1; dr >= 0; dr--) {
+            var dp = drops[dr], dist = Math.hypot(px - dp.x, py - dp.y);
+            if (dist < magnet) { dp.x += (px - dp.x) * 0.15; dp.y += (py - dp.y) * 0.15; }
+            ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(dp.x, dp.y, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (dist < 22) {
+              drops.splice(dr, 1); banked += 12; xp += 10; document.getElementById('bCoins').textContent = banked; document.getElementById('mbXp').textContent = xp;
+              if (xp >= nextXp) {
+                xp = 0; lv++; nextXp = Math.round(nextXp * 1.35); document.getElementById('mbLv').textContent = lv; document.getElementById('mbNext').textContent = nextXp; paused = true;
+                document.getElementById('mbUpgradeBar').innerHTML = 'LEVEL UP! <button class="btn" style="margin:0 4px;padding:4px 8px;" onclick="pickBrawlUpgrade(\'dmg\')">+DMG</button><button class="btn btn-orange" style="margin:0 4px;padding:4px 8px;" onclick="pickBrawlUpgrade(\'rate\')">+FIRE RATE</button><button class="btn btn-blue" style="margin:0 4px;padding:4px 8px;" onclick="pickBrawlUpgrade(\'mag\')">+MAGNET</button>';
+              }
+            }
+          }
+        }, 30);
+      }
+      else if (mode === 'rush') {
+        var rx = 300, items = [], t2 = 0, timeLeft = 30;
+        box.innerHTML = '<h2 style="color:#ff595e;">COIN RUSH — <span id="rTime">30</span>s</h2><canvas id="gCanvas" width="600" height="310"></canvas><div style="color:#d97706;">BANKED: +<span id="bCoins">0</span> COINS</div><button class="btn" onclick="bankAndExit()">EXIT & BANK COINS</button>';
+        var c2 = document.getElementById('gCanvas'), ctx2 = c2.getContext('2d');
+        c2.onmousemove = function(e) { var r = c2.getBoundingClientRect(); rx = (e.clientX - r.left) * (c2.width / r.width); };
+        gameLoop = setInterval(function() {
+          t2++; if (t2 % 33 === 0) { timeLeft--; document.getElementById('rTime').textContent = timeLeft; if (timeLeft <= 0) { window.bankAndExit(); return; } }
+          if (t2 % 14 === 0) items.push({ x: Math.random() * 550 + 25, y: 0, gem: Math.random() < 0.25 });
+          ctx2.fillStyle = '#ffe8e8'; ctx2.fillRect(0, 0, 600, 310);
+          drawPlayerStark(ctx2, rx, 275, 44);
+          for (var i = items.length - 1; i >= 0; i--) {
+            items[i].y += 4.5; ctx2.fillStyle = items[i].gem ? '#10b981' : '#fbbf24'; ctx2.beginPath(); ctx2.arc(items[i].x, items[i].y, 10, 0, Math.PI * 2); ctx2.fill(); ctx2.stroke();
+            if (Math.hypot(rx - items[i].x, 275 - items[i].y) < 32) { banked += items[i].gem ? 25 : 10; document.getElementById('bCoins').textContent = banked; items.splice(i, 1); }
+            else if (items[i].y > 320) items.splice(i, 1);
+          }
+        }, 30);
+      } else if (mode === 'dash') {
+        var dy = 215, vy = 0, spikes = [], coins = [], t3 = 0;
+        box.innerHTML = '<h2 style="color:#ff595e;">STARK DASH</h2><div style="font-size:0.85rem;">Click canvas or press Space to jump!</div><canvas id="gCanvas" width="600" height="290"></canvas><div style="color:#d97706;">BANKED: +<span id="bCoins">0</span> COINS</div><button class="btn" onclick="bankAndExit()">EXIT & BANK COINS</button>';
+        var c3 = document.getElementById('gCanvas'), ctx3 = c3.getContext('2d');
+        function jumpDash() { if (dy >= 210) vy = -13.5; }
+        c3.onclick = jumpDash; window.onkeydown = function(e) { if (e.code === 'Space') jumpDash(); };
+        gameLoop = setInterval(function() {
+          t3++; dy += vy; vy += 0.75; if (dy > 215) { dy = 215; vy = 0; }
+          if (t3 % 52 === 0) spikes.push({ x: 600 }); if (t3 % 34 === 0) coins.push({ x: 600, y: 135 + Math.random() * 55 });
+          ctx3.fillStyle = '#e0f2fe'; ctx3.fillRect(0, 0, 600, 290); ctx3.fillStyle = '#22c55e'; ctx3.fillRect(0, 255, 600, 35);
+          drawPlayerStark(ctx3, 85, dy + 20, 42);
+          for (var i = coins.length - 1; i >= 0; i--) {
+            coins[i].x -= 5.5; ctx3.fillStyle = '#fbbf24'; ctx3.beginPath(); ctx3.arc(coins[i].x, coins[i].y, 9, 0, Math.PI * 2); ctx3.fill(); ctx3.stroke();
+            if (Math.hypot(85 - coins[i].x, dy + 20 - coins[i].y) < 30) { banked += 15; document.getElementById('bCoins').textContent = banked; coins.splice(i, 1); }
+          }
+          for (var j = spikes.length - 1; j >= 0; j--) {
+            spikes[j].x -= 5.5; ctx3.fillStyle = '#ef4444'; ctx3.beginPath(); ctx3.moveTo(spikes[j].x, 255); ctx3.lineTo(spikes[j].x + 13, 226); ctx3.lineTo(spikes[j].x + 26, 255); ctx3.fill(); ctx3.stroke();
+            if (Math.hypot(85 - (spikes[j].x + 13), dy + 20 - 242) < 24) { banked = Math.max(0, banked - 20); document.getElementById('bCoins').textContent = banked; spikes.splice(j, 1); }
+          }
+        }, 30);
+      }
+      else if (mode === 'raid') {
+        var rhp = 120, rlv = 1;
+        box.innerHTML =
+          '<h2 style="color:#10b981;">EMERALD RAID — TITAN LV.<span id="rLv">1</span></h2>' +
+          '<div style="display:flex;justify-content:center;align-items:center;gap:28px;margin:16px 0;">' +
+            '<div>' + renderStarkSVG(eq, 84) + '<div style="font-size:0.8rem;">' + eq.name + '</div></div>' +
+            '<div style="font-size:1.5rem;color:#ff595e;">VS</div>' +
+            '<div style="width:105px;height:105px;background:#10b981;border:5px solid #3d1414;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:2.1rem;color:#fff;cursor:pointer;box-shadow:0 6px 0 #3d1414;" onclick="hitTitan()">TITAN</div></div>' +
+          '<div style="color:#059669;">TITAN HP: <span id="rHp">120</span></div>' +
+          '<div style="color:#d97706;margin:6px 0;">BANKED: +<span id="bCoins">0</span> COINS</div>' +
+          '<button class="btn" onclick="bankAndExit()">EXIT & BANK COINS</button>';
+        window.hitTitan = function() {
+          rhp -= (eq.rarity === 'EmeraldElite' ? 18 : 9); banked += 8;
+          if (rhp <= 0) { rlv++; rhp = 120 * rlv; banked += 100; document.getElementById('rLv').textContent = rlv; }
+          document.getElementById('rHp').textContent = rhp; document.getElementById('bCoins').textContent = banked;
+        };
+      }
+    }
+    renderAll();
+  </script>
+</body>
+</html>
